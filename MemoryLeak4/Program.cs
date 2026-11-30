@@ -4,17 +4,31 @@ var publisher = NotificationCenter.Instance;
 // برای اصلاح کد اضافه شد
 var listeners = new List<TemporaryListener>();
 
-for (int i = 0; i < 1000; i++)
+// بلاک try-finally برای اطمینان از آزادسازی منابع ایجاد شد
+try
 {
-    var listener = new TemporaryListener(publisher, i);
-    listener.Start();
+    for (int i = 0; i < 1000; i++)
+    {
+        var listener = new TemporaryListener(publisher, i);
+        listener.Start();
+        // برای اصلاح کد اضافه شد
+        listeners.Add(listener);
+    }
+
+    Console.WriteLine("All listeners created.");
+
+    publisher.SendNotification("System update");
+}
+finally
+{
     // برای اصلاح کد اضافه شد
-    listeners.Add(listener);
+    foreach (var listener in listeners)
+    {
+        listener.Stop();
+    }
+    listeners.Clear();
 }
 
-Console.WriteLine("All listeners created.");
-
-publisher.SendNotification("System update");
 
 // برای اصلاح کد اضافه شد
 foreach (var listener in listeners)
